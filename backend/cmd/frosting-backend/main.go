@@ -8,10 +8,11 @@ import (
 )
 
 func main() {
-	slog.Info("Open DB")
-	err := db.Open()
+	err := db.Initialize()
 	if err != nil {
-		slog.Info("Err in DB", "err", err)
+		slog.Info("Error while initializing db", "err", err)
 		os.Exit(1)
 	}
+
+	
 }
