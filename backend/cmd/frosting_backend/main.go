@@ -4,14 +4,18 @@ import (
 	"log/slog"
 	"os"
 
+	"tangled.org/sillyrez.tngl.sh/frosting/backend/internal/bot"
 	"tangled.org/sillyrez.tngl.sh/frosting/backend/internal/db"
 )
 
 func main() {
-	err := db.Initialize()
-	if err != nil {
-		slog.Info("Error while initializing db", "err", err)
+	if err := db.Initialize(); err != nil {
+		slog.Info("Initializing db", "err", err)
 		os.Exit(1)
 	}
 
+	if err := bot.Initialize(); err != nil {
+		slog.Info("Initializing bot", "err", err)
+		os.Exit(1)
+	}
 }

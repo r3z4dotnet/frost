@@ -15,11 +15,9 @@ var DB *sql.DB
 var schema string
 
 func Initialize() error {
-	const db_path = "frosting.NEVER_SHARE.sqlite3"
+	slog.Info("opening database")
 
-	slog.Info("opening database", "path", db_path)
-
-	DB, err := sql.Open("sqlite3", db_path)
+	DB, err := sql.Open("sqlite3", "frosting.NEVER_SHARE.sqlite3")
 	if err != nil {
 		return fmt.Errorf("opening handle: %w", err)
 	}
