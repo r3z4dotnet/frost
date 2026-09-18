@@ -10,12 +10,12 @@ import (
 
 func main() {
 	if err := db.Initialize(); err != nil {
-		slog.Info("Initializing db", "err", err)
+		slog.Info("initializing db", "err", err)
 		os.Exit(1)
 	}
 
 	if err := bot.Initialize(); err != nil {
-		slog.Info("Initializing bot", "err", err)
+		slog.Info("initializing bot", "err", err)
 		os.Exit(1)
 	}
 }
