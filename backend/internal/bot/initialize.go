@@ -21,12 +21,8 @@ func Initialize() error {
 	}
 
 	Player = basic.NewPlayer(Client, basic.DefaultSettings, basic.EventsListener{
-		GameStart: func() error {
-			slog.Info("Successfully spawned into world")
-			return nil
-		},
 		Disconnect: func(reason chat.Message) error {
-			slog.Warn("Disconnected by server", "reason", reason.String())
+			slog.Warn("disconnected by server", "reason", reason.String())
 			return nil
 		},
 	})
