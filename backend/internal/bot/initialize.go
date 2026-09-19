@@ -6,7 +6,6 @@ import (
 
 	"github.com/Tnze/go-mc/bot"
 	"github.com/Tnze/go-mc/bot/basic"
-	"github.com/Tnze/go-mc/chat"
 )
 
 var Client *bot.Client
@@ -14,30 +13,21 @@ var Player *basic.Player
 
 func Initialize() error {
 	slog.Info("creating player")
-
 	Client = bot.NewClient()
 	Client.Auth = bot.Auth{
-		Name: "BotPlayer",
+		Name: "bot",
 	}
-
-	Player = basic.NewPlayer(Client, basic.DefaultSettings, basic.EventsListener{
-		Disconnect: func(reason chat.Message) error {
-			slog.Warn("disconnected by server", "reason", reason.String())
-			return nil
-		},
-	})
+	Player = basic.NewPlayer(Client, basic.DefaultSettings, basic.EventsListener{})
 
 	slog.Info("joining server")
-
 	if err := Client.JoinServer("localhost:25565"); err != nil {
 		return fmt.Errorf("joining game: %w", err)
 	}
 
 	slog.Info("starting game loop")
-
-	for {
-		if err := Client.HandleGame(); err != nil {
-			return fmt.Errorf("handling game loop: %w", err)
-		}
+	if err := Client.HandleGame(); err != nil {
+		return fmt.Errorf("handling game loop: %w", err)
 	}
+
+	return nil
 }

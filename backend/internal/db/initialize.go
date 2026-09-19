@@ -16,21 +16,21 @@ var schema string
 
 func Initialize() error {
 	slog.Info("opening database")
-
-	DB, err := sql.Open("sqlite3", "frosting.NEVER_SHARE.sqlite3")
+	DB, err := sql.Open("sqlite3", "frosting.sqlite3")
 	if err != nil {
-		return fmt.Errorf("opening handle: %w", err)
+		return fmt.Errorf("opening database: %w", err)
 	}
 
+	slog.Info("pinging database")
 	if err := DB.Ping(); err != nil {
 		DB.Close()
 		return fmt.Errorf("pinging database: %w", err)
 	}
 
-	slog.Info("applying database schema")
+	slog.Info("executing database schema")
 	if _, err := DB.Exec(schema); err != nil {
 		DB.Close()
-		return fmt.Errorf("executing schema: %w", err)
+		return fmt.Errorf("executing database schema: %w", err)
 	}
 
 	slog.Info("database initialized")
