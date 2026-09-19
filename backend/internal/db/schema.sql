@@ -5,4 +5,6 @@ CREATE TABLE IF NOT EXISTS bots_auth (
     access_token TEXT NOT NULL,
     refresh_token TEXT NOT NULL,
     expires_at DATETIME NOT NULL
+
+    PRIMARY KEY (id)
 );
