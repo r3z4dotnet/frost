@@ -1,7 +1,9 @@
 package net_worth
 
 import (
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"time"
@@ -10,52 +12,58 @@ import (
 	"tangled.org/sillyrez.tngl.sh/frosting/backend/internal/db"
 )
 
-type bot_net_worth_struct struct {
-	Recorded_at     time.Time `db:"recorded_at" json:"recorded_at"`
-	Total_net_worth int64     `db:"total_net_worth" json:"total_net_worth"`
+type BotNetWorth struct {
+	RecordedAt    time.Time `db:"recorded_at" json:"recorded_at"`
+	TotalNetWorth int64     `db:"total_net_worth" json:"total_net_worth"`
 }
 
-func Handler(response http.ResponseWriter, request *http.Request) {
-	slog.InfoContext(request.Context(), "getting bot id for net worth request")
-	vars := mux.Vars(request)
-	bot_id := vars["id"]
+func Handler(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 
-	if bot_id == "" {
-		slog.WarnContext(request.Context(), "missing id parameter")
+	slog.InfoContext(ctx, "getting bot id for net worth request")
+	vars := mux.Vars(r)
+	botID := vars["id"]
 
-		http.Error(response, `{"error": "missing id parameter"}`, http.StatusBadRequest)
+	if botID == "" {
+		slog.WarnContext(ctx, "missing id parameter")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "missing id parameter"})
 		return
 	}
 
-	slog.InfoContext(request.Context(), "querying database")
-	rows, err := db.DB.QueryContext(request.Context(), "SELECT net_worth, recorded_at FROM bots_net_worths WHERE bot_id = whatever thing sqlite 3 used as a plaeholder only latest where sort by largest 'id'", bot_id)
+	slog.InfoContext(ctx, "querying database", "bot_id", botID)
+	query := `
+		SELECT recorded_at, net_worth
+		FROM bots_net_worths
+		WHERE bot_id = ?
+		ORDER BY id DESC
+		LIMIT 1;
+	`
+
+	var botNetWorth BotNetWorth
+	err := db.DB.QueryRowContext(ctx, query, botID).Scan(
+		&botNetWorth.RecordedAt,
+		&botNetWorth.TotalNetWorth,
+	)
+
 	if err != nil {
-		slog.ErrorContext(request.Context(), "failed to query bot net worth", "err", err)
-
-		http.Error(response, `{"error": "database query error"}`, http.StatusInternalServerError)
-		return
-	}
-	defer rows.Close()
-
-	var bot_net_worth bot_net_worth_struct
-	for rows.Next() {
-		if err := rows.Scan(&bot_net_worth.Recorded_at, &bot_net_worth.Total_net_worth); err != nil {
-			slog.ErrorContext(request.Context(), "failed to scan row", "err", err)
-
-			http.Error(response, `{"error": "error processing records"}`, http.StatusInternalServerError)
+		w.Header().Set("Content-Type", "application/json")
+		if errors.Is(err, sql.ErrNoRows) {
+			slog.WarnContext(ctx, "no net worth record found", "bot_id", botID)
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "bot net worth not found"})
 			return
 		}
-	}
 
-	if err := rows.Err(); err != nil {
-		slog.ErrorContext(request.Context(), "row iteration", "err", err)
-
-		http.Error(response, `{"error": "error reading records"}`, http.StatusInternalServerError)
+		slog.ErrorContext(ctx, "failed to query bot net worth", "err", err)
+		w.WriteHeader(http.StatusInternalServerError)
+		_ = json.NewEncoder(w).Encode(map[string]string{"error": "database query error"})
 		return
 	}
 
-	response.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(response).Encode(bot_net_worth); err != nil {
-		slog.ErrorContext(request.Context(), "failed to encode response", "err", err)
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(botNetWorth); err != nil {
+		slog.ErrorContext(ctx, "failed to encode response", "err", err)
 	}
 }
