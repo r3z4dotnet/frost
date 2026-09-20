@@ -1,10 +1,23 @@
 CREATE TABLE IF NOT EXISTS bots_auth (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+
     uuid TEXT NOT NULL UNIQUE,
     username TEXT NOT NULL,
+
     access_token TEXT NOT NULL,
     refresh_token TEXT NOT NULL,
     expires_at DATETIME NOT NULL
+);
 
-    PRIMARY KEY (id)
+CREATE TABLE IF NOT EXISTS bots_net_worths (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bot_id INTEGER NOT NULL,
+
+    recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    cash INTEGER NOT NULL DEFAULT 0,
+    assets INTEGER NOT NULL DEFAULT 0,
+    total_net_worth INTEGER GENERATED ALWAYS AS (cash + assets) STORED,
+
+    FOREIGN KEY (bot_id) REFERENCES bots_auth(id) ON DELETE CASCADE
 );
