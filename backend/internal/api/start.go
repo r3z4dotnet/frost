@@ -6,17 +6,19 @@ import (
 	"net/http"
 
 	"github.com/gorilla/mux"
-	"tangled.org/sillyrez.tngl.sh/frosting/backend/internal/net_worth"
 )
 
-func Initialize() error {
+func Start() error {
+	// Creating api router
 	slog.Info("creating api router")
 	router := mux.NewRouter()
 
-	slog.Info("creating routes")
+	// Adding api routes
+	slog.Info("adding api routes")
 	router.HandleFunc("/api/bot/{id}/net-worth", net_worth.Handler).Methods("GET")
-
-	slog.Info("serving api")
+	
+	// Serving api router
+	slog.Info("serving api router")
 	if err := http.ListenAndServe(":4565", router); err != nil {
 		return fmt.Errorf("serving api: %w", err)
 	}

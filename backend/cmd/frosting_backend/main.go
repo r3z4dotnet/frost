@@ -1,5 +1,3 @@
-// Package main is the entry point for the backend service, responsible for
-// initializing the database connection, background bot routines, and HTTP API server.
 package main
 
 import (
@@ -12,21 +10,21 @@ import (
 )
 
 func main() {
-	// Initialize the persistent database.
-	if err := db.Init(); err != nil {
-		slog.Error("failed to initialize database", "error", err)
+	// Opening database
+	if err := db.Open(); err != nil {
+		slog.Error("opening database", "err", err)
 		os.Exit(1)
 	}
 
-	// Start the background bot routines.
-	if err := bot.Start(); err != nil {
-		slog.Error("failed to start background bot routines", "error", err)
+	// Initializing bot
+	if err := bot.Init(); err != nil {
+		slog.Error("initializing bot", "err", err)
 		os.Exit(1)
 	}
 
-	// Start the API server.
+	// Starting api server
 	if err := api.Start(); err != nil {
-		slog.Error("failed to start api server", "error", err)
+		slog.Error("starting api server", "err", err)
 		os.Exit(1)
 	}
 }

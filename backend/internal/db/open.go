@@ -1,4 +1,3 @@
-// Package db manages the SQLite database connection, and applies the schema.
 package db
 
 import (
@@ -10,15 +9,13 @@ import (
 	_ "github.com/mattn/go-sqlite3"
 )
 
-// DB is the global database connection pool.
+// Global database connection
 var DB *sql.DB
 
 //go:embed schema.sql
 var schema string
 
-// Init opens the SQLite database file, verifies the connection,
-// and applies the initial schema migrations.
-func Init() error {
+func Open() error {
 	// Opening database
 	slog.Info("opening database")
 	var err error
@@ -40,6 +37,6 @@ func Init() error {
 		return fmt.Errorf("executing database schema: %w", err)
 	}
 
-	slog.Info("successfully  initialized database")
+	slog.Info("initialized database successfully")
 	return nil
 }
