@@ -17,6 +17,8 @@ func Init() error {
 	Client = bot.NewClient()
 	Client.Auth = bot.Auth{
 		Name: "bot",
+		UUID: "",
+		AsTk: "",
 	}
 	Player = basic.NewPlayer(Client, basic.DefaultSettings, basic.EventsListener{})
 
