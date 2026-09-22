@@ -5,7 +5,7 @@ import (
 	_ "embed"
 	"fmt"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 // Global database connection
@@ -17,7 +17,7 @@ var schema string
 func Open() error {
 	// Opening database
 	var err error
-	if DB, err = sql.Open("sqlite3", "frosting.sqlite3"); err != nil {
+	if DB, err = sql.Open("sqlite", "frosting.sqlite3"); err != nil {
 		return fmt.Errorf("opening database: %w", err)
 	}
 
